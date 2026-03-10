@@ -2,6 +2,7 @@
 % Please edit documentation in R/cotOOP.R
 \name{Measure}
 \alias{Measure}
+\alias{Measure_}
 \title{Measure}
 \usage{
 Measure(
@@ -47,7 +48,9 @@ active bindings like \verb{$weights} and \verb{$x}, and methods like \verb{$deta
 }
 \examples{
 if(torch::torch_is_installed()) {
-m <- Measure(x = matrix(0, 10, 2), adapt = "none")
+m <- Measure(x = matrix(0, 10, 2), adapt = "none",
+             device = torch::torch_device("cpu"),
+             dtype = torch::torch_double())
 print(m)
 m$x
 m$x <- matrix(1,10,2) # must have same dimensions
@@ -57,15 +60,22 @@ m$weights <- 1:10/sum(1:10)
 m$weights
 
 # with gradients
-m <- Measure(x = matrix(0, 10, 2), adapt = "weights")
+m <- Measure(x = matrix(0, 10, 2), 
+             adapt = "weights",
+             device = torch::torch_device("cpu"),
+             dtype = torch::torch_double())
 m$requires_grad # TRUE
 m$requires_grad <- "none" # turns off
 m$requires_grad # FALSE
 m$requires_grad <- "x"
 m$requires_grad # TRUE
-m <- Measure(matrix(0, 10, 2), adapt = "none")
+m <- Measure(matrix(0, 10, 2), adapt = "none",
+             device = torch::torch_device("cpu"),
+             dtype = torch::torch_double())
 m$grad # NULL
-m <- Measure(matrix(0, 10, 2), adapt = "weights")
+m <- Measure(matrix(0, 10, 2), adapt = "weights",
+             device = torch::torch_device("cpu"),
+             dtype = torch::torch_double())
 loss <- sum(m$weights * 1:10)
 loss$backward()
 m$grad
@@ -117,11 +127,11 @@ we want to adjust towards the targets}
 \section{Methods}{
 \subsection{Public methods}{
 \itemize{
-\item \href{#method-Measure-detach}{\code{Measure$detach()}}
-\item \href{#method-Measure-get_weight_parameters}{\code{Measure$get_weight_parameters()}}
-\item \href{#method-Measure-print}{\code{Measure$print()}}
-\item \href{#method-Measure-new}{\code{Measure$new()}}
-\item \href{#method-Measure-clone}{\code{Measure$clone()}}
+\item \href{#method-Measure-detach}{\code{Measure_$detach()}}
+\item \href{#method-Measure-get_weight_parameters}{\code{Measure_$get_weight_parameters()}}
+\item \href{#method-Measure-print}{\code{Measure_$print()}}
+\item \href{#method-Measure-new}{\code{Measure_$new()}}
+\item \href{#method-Measure-clone}{\code{Measure_$clone()}}
 }
 }
 \if{html}{\out{<hr>}}
@@ -130,7 +140,7 @@ we want to adjust towards the targets}
 \subsection{Method \code{detach()}}{
 generates a deep clone of the object without gradients.
 \subsection{Usage}{
-\if{html}{\out{<div class="r">}}\preformatted{Measure$detach()}\if{html}{\out{</div>}}
+\if{html}{\out{<div class="r">}}\preformatted{Measure_$detach()}\if{html}{\out{</div>}}
 }
 
 }
@@ -141,7 +151,7 @@ generates a deep clone of the object without gradients.
 Makes a copy of the weights parameters.
 prints the measure object
 \subsection{Usage}{
-\if{html}{\out{<div class="r">}}\preformatted{Measure$get_weight_parameters()}\if{html}{\out{</div>}}
+\if{html}{\out{<div class="r">}}\preformatted{Measure_$get_weight_parameters()}\if{html}{\out{</div>}}
 }
 
 }
@@ -150,7 +160,7 @@ prints the measure object
 \if{latex}{\out{\hypertarget{method-Measure-print}{}}}
 \subsection{Method \code{print()}}{
 \subsection{Usage}{
-\if{html}{\out{<div class="r">}}\preformatted{Measure$print(...)}\if{html}{\out{</div>}}
+\if{html}{\out{<div class="r">}}\preformatted{Measure_$print(...)}\if{html}{\out{</div>}}
 }
 
 \subsection{Arguments}{
@@ -167,7 +177,7 @@ Constructor function}
 \if{latex}{\out{\hypertarget{method-Measure-new}{}}}
 \subsection{Method \code{new()}}{
 \subsection{Usage}{
-\if{html}{\out{<div class="r">}}\preformatted{Measure$new(
+\if{html}{\out{<div class="r">}}\preformatted{Measure_$new(
   x,
   weights = NULL,
   probability.measure = TRUE,
@@ -207,7 +217,7 @@ Constructor function}
 \subsection{Method \code{clone()}}{
 The objects of this class are cloneable with this method.
 \subsection{Usage}{
-\if{html}{\out{<div class="r">}}\preformatted{Measure$clone(deep = FALSE)}\if{html}{\out{</div>}}
+\if{html}{\out{<div class="r">}}\preformatted{Measure_$clone(deep = FALSE)}\if{html}{\out{</div>}}
 }
 
 \subsection{Arguments}{

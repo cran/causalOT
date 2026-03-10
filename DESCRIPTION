@@ -1,8 +1,8 @@
 Package: causalOT
 Type: Package
 Title: Optimal Transport Weights for Causal Inference
-Version: 1.0.3
-Date: 2026-02-13
+Version: 1.0.4
+Date: 2026-03-07
 Author: Eric Dunipace [aut, cre] (ORCID:
     <https://orcid.org/0000-0001-8909-213X>)
 Authors@R: 
@@ -32,7 +32,7 @@ Depends: R (>= 4.1.0)
 Encoding: UTF-8
 RoxygenNote: 7.3.3
 LazyData: true
-VignetteBuilder: knitr
+VignetteBuilder: knitr, rmarkdown
 Collate: 'DataSimClass.R' 'dataHolder.R' 'weightsClass.R' 'ESS.R'
         'OT.R' 'PSIS.R' 'RcppExports.R' 'balanceFunctions.R'
         'barycentricProjection.R' 'calc_weight.R' 'causalOT-package.R'
@@ -41,6 +41,6 @@ Collate: 'DataSimClass.R' 'dataHolder.R' 'weightsClass.R' 'ESS.R'
         'summary.R' 'supportedMethods.R' 'treatment_effect.R' 'utils.R'
         'zzz.R'
 NeedsCompilation: yes
-Packaged: 2026-02-15 03:49:43 UTC; eifer
+Packaged: 2026-03-10 06:29:16 UTC; eifer
 Repository: CRAN
-Date/Publication: 2026-02-15 04:20:02 UTC
+Date/Publication: 2026-03-10 07:00:02 UTC
