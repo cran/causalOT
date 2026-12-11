@@ -145,6 +145,28 @@ code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; }
 
 
 
+<style type="text/css">
+
+div.csl-bib-body { }
+div.csl-entry {
+clear: both;
+}
+.hanging div.csl-entry {
+margin-left:2em;
+text-indent:-2em;
+}
+div.csl-left-margin {
+min-width:2em;
+float:left;
+}
+div.csl-right-inline {
+margin-left:2em;
+padding-left:1em;
+}
+div.csl-indent {
+margin-left: 2em;
+}
+</style>
 
 <style type="text/css">body {
 background-color: #fff;
@@ -345,13 +367,13 @@ code > span.er { color: #a61717; background-color: #e3d2d2; }
 
 <div id="introduction" class="section level2">
 <h2>Introduction</h2>
-<p><code>causalOT</code> was developed to reproduce the methods in <a href="https://arxiv.org/abs/2109.01991"><em>Optimal transport methods
-for causal inference</em></a>. The functions in the package are built to
-construct weights to make distributions more same and estimate causal
-effects. We recommend using the Causal Optimal Transport methods since
-they are semi- to non-parametric. This document will describe some
-simple usages of the functions in the package and should be enough to
-get users started.</p>
+<p><code>causalOT</code> was developed to reproduce the methods in
+<em>Optimal transport weights for causal inference</em> <span class="citation">(Dunipace 2021)</span>. The functions in the package
+are built to construct weights to make distributions more same and
+estimate causal effects. We recommend using the Causal Optimal Transport
+methods since they are semi- to non-parametric. This document will
+describe some simple usages of the functions in the package and should
+be enough to get users started.</p>
 </div>
 <div id="setting-up-the-data" class="section level2">
 <h2>Setting up the data</h2>
@@ -360,7 +382,9 @@ get users started.</p>
 <code>matrix</code> of covariates; <code>z</code>, a treatment indicator
 in <code>c(0,1)</code>; and <code>y</code>, a numeric vector with the
 outcome data.</p>
-<p>If easy to do, we can supply the necessary data directly.</p>
+<p>If easy to do, we can supply the necessary data directly. Here we
+simulate data from the design of <span class="citation">Hainmueller
+(2012)</span>.</p>
 <div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="co"># packages</span></span>
 <span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a><span class="fu">library</span>(causalOT)</span>
 <span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a><span class="fu">library</span>(torch)</span>
@@ -513,8 +537,8 @@ estimate with argument <code>augment.estimate</code>.</p>
 <h4>Barycentric projections</h4>
 <p>An outcome model that is particular to this package is the function
 <code>barycentric_projection</code> that estimates, as the name implies,
-barycentric projections of the outcome data. To use this function, there
-are a couple of steps. Unlike the case for linear models with
+barycentric projections of the outcome data <span class="citation">(Dunipace 2021)</span>. To use this function, there are
+a couple of steps. Unlike the case for linear models with
 <code>lm</code>, we need to think carefully about what sample the data
 arise from.</p>
 <p>To use this function outside of the main causalOT functions, we would
@@ -575,7 +599,7 @@ some extra arguments in the <code>...</code> argument.</p>
 <span id="cb14-20"><a href="#cb14-20" tabindex="-1"></a><span class="co">#&gt; [1] -0.02549428</span></span></code></pre></div>
 <p>This method currently doesn’t have a variance estimator accounting
 for the weight uncertainty but we can use the asymptotic variance
-estimator of Hahn (1998):</p>
+estimator of <span class="citation">Hahn (1998)</span>:</p>
 <div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" tabindex="-1"></a><span class="fu">vcov</span>(tau_hat_bp)</span>
 <span id="cb15-2"><a href="#cb15-2" tabindex="-1"></a><span class="co">#&gt;             estimate</span></span>
 <span id="cb15-3"><a href="#cb15-3" tabindex="-1"></a><span class="co">#&gt; estimate 0.008051722</span></span>
@@ -615,19 +639,22 @@ weights perform well. There are several areas that we will explore:</p>
 </ol>
 <div id="effective-sample-size" class="section level4">
 <h4>1. Effective sample size</h4>
-<p>Typically, estimated samples sizes with weights are calculated as
-<span class="math inline">\(\sum_i 1/w_i^2\)</span> and gives us a
-measure of how much information is in the sample. The lower the
-effective sample size (ESS), the higher the variance, and the lower the
-sample size, the more weight a few individuals have. Of course, we can
-calculate this in <code>causalOT</code>!</p>
+<p>Typically, effective sample sizes with weights are calculated as
+<span class="math inline">\(\left(\sum_i w_i\right)^2 / \sum_i
+w_i^2\)</span>, which reduces to <span class="math inline">\(1/\sum_i
+w_i^2\)</span> for weights that sum to one <span class="citation">(Kish
+1965)</span>. This gives us a measure of how much information is in the
+sample. The lower the effective sample size (ESS), the higher the
+variance, and the lower the sample size, the more weight a few
+individuals have. Of course, we can calculate this in
+<code>causalOT</code>!</p>
 <div class="sourceCode" id="cb17"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" tabindex="-1"></a><span class="fu">ESS</span>(weights)</span>
 <span id="cb17-2"><a href="#cb17-2" tabindex="-1"></a><span class="co">#&gt;   Control   Treated </span></span>
 <span id="cb17-3"><a href="#cb17-3" tabindex="-1"></a><span class="co">#&gt; 116.66625  84.32589</span></span></code></pre></div>
 <p>Of course, this measure has problems because it can fail to diagnose
-problems with variable weights. In response, <a href="https://arxiv.org/abs/1507.02646">Vehtari et al.</a> use Pareto
-smoothed importance sampling. We offer some shell code to adapt the
-class <code>causalWeights</code> to the <code>loo</code> package:</p>
+problems with variable weights. In response, <span class="citation">Vehtari et al. (2024)</span> use Pareto smoothed
+importance sampling. We offer some shell code to adapt the class
+<code>causalWeights</code> to the <code>loo</code> package <span class="citation">(Vehtari et al. 2026)</span>:</p>
 <div class="sourceCode" id="cb18"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" tabindex="-1"></a>raw_psis <span class="ot">&lt;-</span> <span class="fu">PSIS</span>(weights)</span></code></pre></div>
 <p>This will also return the Pareto smoothed weights and log
 weights.</p>
@@ -656,9 +683,10 @@ are a bit lower than the <code>ESS</code> method above.</p>
 <div id="mean-balance" class="section level4">
 <h4>2. Mean balance</h4>
 <p>Many authors consider the standardized absolute mean balance as a
-marker for important balance: see <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC2943670/">Stuart
-(2010)</a>. That is <span class="math display">\[ \frac{|\overline{X}_c
-- \overline{X}_t| }{\sigma_{\text{pool}}},\]</span> where <span class="math inline">\(\overline{X}_c\)</span> is the mean in the
+marker for important balance: see <span class="citation">Stuart
+(2010)</span>. That is <span class="math display">\[
+\frac{|\overline{X}_c - \overline{X}_t|
+}{\sigma_{\text{pool}}},\]</span> where <span class="math inline">\(\overline{X}_c\)</span> is the mean in the
 controls, <span class="math inline">\(\overline{X}_t\)</span> is the
 mean in the treated, and <span class="math inline">\(\sigma_{\text{pool}}\)</span> is the pooled
 standard deviation. We offer such checks in <code>causalOT</code> as
@@ -679,8 +707,8 @@ balance.</p>
 <h4>3. Distributional balance</h4>
 <p>Ultimately, distributional balance is what we care about in causal
 inference. Fortunately, we can also measure that too. We consider the
-2-Sinkhorn divergence of <a href="http://proceedings.mlr.press/v84/genevay18a/genevay18a.pdf">Genevay
-et al.</a> since it metrizes the convergence in distribution.</p>
+2-Sinkhorn divergence of <span class="citation">Genevay et al.
+(2018)</span> since it metrizes the convergence in distribution <span class="citation">(Feydy et al. 2019)</span>.</p>
 <p>Before weighting, distributional balance looks poor:</p>
 <div class="sourceCode" id="cb22"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" tabindex="-1"></a><span class="co"># controls</span></span>
 <span id="cb22-2"><a href="#cb22-2" tabindex="-1"></a><span class="fu">ot_distance</span>(<span class="at">x1 =</span> hainmueller<span class="sc">$</span><span class="fu">get_x0</span>(), <span class="at">x2 =</span> hainmueller<span class="sc">$</span><span class="fu">get_x</span>(),</span>
@@ -744,10 +772,13 @@ using the summary method:</p>
 <div id="other-methods" class="section level2">
 <h2>Other methods</h2>
 <p>The calc weight function can also handle other methods. We have
-implemented methods for logistic or probit regression, the covariate
-balancing propensity score (CBPS), stable balancing weights (SBW),
-entropy balancing weights (EntropyBW), and the synthetic control method
-(SCM).</p>
+implemented methods for logistic or probit regression propensity scores
+<span class="citation">(Rosenbaum and Rubin 1983)</span>, the covariate
+balancing propensity score <span class="citation">(CBPS, Imai and
+Ratkovic 2014)</span>, stable balancing weights <span class="citation">(SBW, Zubizarreta 2015)</span>, entropy balancing
+weights <span class="citation">(EntropyBW, Hainmueller 2012)</span>, and
+the synthetic control method <span class="citation">(SCM, Abadie et al.
+2010)</span>.</p>
 <div class="sourceCode" id="cb28"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb28-1"><a href="#cb28-1" tabindex="-1"></a><span class="fu">calc_weight</span>(<span class="at">x =</span> hainmueller, <span class="at">method =</span> <span class="st">&quot;Logistic&quot;</span>,</span>
 <span id="cb28-2"><a href="#cb28-2" tabindex="-1"></a>                       <span class="at">estimand =</span> <span class="st">&quot;ATE&quot;</span>)</span>
 <span id="cb28-3"><a href="#cb28-3" tabindex="-1"></a></span>
@@ -763,10 +794,13 @@ entropy balancing weights (EntropyBW), and the synthetic control method
 <span id="cb28-13"><a href="#cb28-13" tabindex="-1"></a></span>
 <span id="cb28-14"><a href="#cb28-14" tabindex="-1"></a><span class="fu">calc_weight</span>(<span class="at">x =</span> hainmueller, <span class="at">method =</span> <span class="st">&quot;SCM&quot;</span>)</span></code></pre></div>
 <p>The function also accepts methods “EnergyBW”, for Energy Balancing
-Weights of Hainmueller and Mak (2020), and “NNM”, for nearest neighbor
-matching with replacement, but these are special cases of COT with the
-penalty parameter <span class="math inline">\(\lambda\)</span> forced to
-be <span class="math inline">\(\infty\)</span> and <span class="math inline">\(0\)</span>, respectively.</p>
+Weights of <span class="citation">Huling and Mak (2024)</span>, and
+“NNM”, for nearest neighbor matching with replacement, but these are
+special cases of COT with the penalty parameter <span class="math inline">\(\lambda\)</span> forced to be <span class="math inline">\(\infty\)</span> and <span class="math inline">\(0\)</span>, respectively. For “EnergyBW”, the cost
+is also set to the Euclidean distance <span class="math inline">\(\|x_i
+- x_j\|_2\)</span>, as in the energy distance; with the default squared
+Euclidean cost, COT with <span class="math inline">\(\lambda =
+\infty\)</span> would only balance means.</p>
 </div>
 <div id="further-information" class="section level2">
 <h2>Further information</h2>
@@ -790,6 +824,87 @@ done by reference so that you have to be more careful about what you do.
 However, it also gives you more flexibility on the types of problems you
 can solve. To learn more, see the vignette on object-oriented
 solvers.</p>
+</div>
+<div id="references" class="section level2 unnumbered">
+<h2 class="unnumbered">References</h2>
+<div id="refs" class="references csl-bib-body hanging-indent">
+<div id="ref-abadie2010synthetic" class="csl-entry">
+Abadie, Alberto, Alexis Diamond, and Jens Hainmueller. 2010.
+<span>“Synthetic Control Methods for Comparative Case Studies:
+Estimating the Effect of <span>C</span>alifornia’s Tobacco Control
+Program.”</span> <em>Journal of the American Statistical
+Association</em> 105 (490): 493–505. <a href="https://doi.org/10.1198/jasa.2009.ap08746">https://doi.org/10.1198/jasa.2009.ap08746</a>.
+</div>
+<div id="ref-dunipace2021optimal" class="csl-entry">
+Dunipace, Eric. 2021. <em>Optimal Transport Weights for Causal
+Inference</em>. <a href="https://doi.org/10.48550/arXiv.2109.01991">https://doi.org/10.48550/arXiv.2109.01991</a>.
+</div>
+<div id="ref-feydy2019interpolating" class="csl-entry">
+Feydy, Jean, Thibault Séjourné, François-Xavier Vialard, Shun-ichi
+Amari, Alain Trouvé, and Gabriel Peyré. 2019. <span>“Interpolating
+Between Optimal Transport and <span>MMD</span> Using
+<span>S</span>inkhorn Divergences.”</span> <em>Proceedings of the
+Twenty-Second International Conference on Artificial Intelligence and
+Statistics</em>, Proceedings of machine learning research, vol. 89:
+2681–90. <a href="https://proceedings.mlr.press/v89/feydy19a.html">https://proceedings.mlr.press/v89/feydy19a.html</a>.
+</div>
+<div id="ref-genevay2018learning" class="csl-entry">
+Genevay, Aude, Gabriel Peyré, and Marco Cuturi. 2018. <span>“Learning
+Generative Models with <span>S</span>inkhorn Divergences.”</span>
+<em>Proceedings of the Twenty-First International Conference on
+Artificial Intelligence and Statistics</em>, Proceedings of machine
+learning research, vol. 84: 1608–17. <a href="https://proceedings.mlr.press/v84/genevay18a.html">https://proceedings.mlr.press/v84/genevay18a.html</a>.
+</div>
+<div id="ref-hahn1998role" class="csl-entry">
+Hahn, Jinyong. 1998. <span>“On the Role of the Propensity Score in
+Efficient Semiparametric Estimation of Average Treatment
+Effects.”</span> <em>Econometrica</em> 66 (2): 315–31. <a href="https://doi.org/10.2307/2998560">https://doi.org/10.2307/2998560</a>.
+</div>
+<div id="ref-hainmueller2012entropy" class="csl-entry">
+Hainmueller, Jens. 2012. <span>“Entropy Balancing for Causal Effects: A
+Multivariate Reweighting Method to Produce Balanced Samples in
+Observational Studies.”</span> <em>Political Analysis</em> 20 (1):
+25–46. <a href="https://doi.org/10.1093/pan/mpr025">https://doi.org/10.1093/pan/mpr025</a>.
+</div>
+<div id="ref-huling2024energy" class="csl-entry">
+Huling, Jared D., and Simon Mak. 2024. <span>“Energy Balancing of
+Covariate Distributions.”</span> <em>Journal of Causal Inference</em> 12
+(1): 20220029. <a href="https://doi.org/10.1515/jci-2022-0029">https://doi.org/10.1515/jci-2022-0029</a>.
+</div>
+<div id="ref-imai2014covariate" class="csl-entry">
+Imai, Kosuke, and Marc Ratkovic. 2014. <span>“Covariate Balancing
+Propensity Score.”</span> <em>Journal of the Royal Statistical Society:
+Series B (Statistical Methodology)</em> 76 (1): 243–63. <a href="https://doi.org/10.1111/rssb.12027">https://doi.org/10.1111/rssb.12027</a>.
+</div>
+<div id="ref-kish1965survey" class="csl-entry">
+Kish, Leslie. 1965. <em>Survey Sampling</em>. John Wiley &amp; Sons.
+</div>
+<div id="ref-rosenbaum1983central" class="csl-entry">
+Rosenbaum, Paul R., and Donald B. Rubin. 1983. <span>“The Central Role
+of the Propensity Score in Observational Studies for Causal
+Effects.”</span> <em>Biometrika</em> 70 (1): 41–55. <a href="https://doi.org/10.1093/biomet/70.1.41">https://doi.org/10.1093/biomet/70.1.41</a>.
+</div>
+<div id="ref-stuart2010matching" class="csl-entry">
+Stuart, Elizabeth A. 2010. <span>“Matching Methods for Causal Inference:
+A Review and a Look Forward.”</span> <em>Statistical Science</em> 25
+(1): 1–21. <a href="https://doi.org/10.1214/09-STS313">https://doi.org/10.1214/09-STS313</a>.
+</div>
+<div id="ref-loo" class="csl-entry">
+Vehtari, Aki, Jonah Gabry, Måns Magnusson, et al. 2026. <em>Loo:
+Efficient Leave-One-Out Cross-Validation and <span>WAIC</span> for
+<span>B</span>ayesian Models</em>. <a href="https://CRAN.R-project.org/package=loo">https://CRAN.R-project.org/package=loo</a>.
+</div>
+<div id="ref-vehtari2024pareto" class="csl-entry">
+Vehtari, Aki, Daniel Simpson, Andrew Gelman, Yuling Yao, and Jonah
+Gabry. 2024. <span>“Pareto Smoothed Importance Sampling.”</span>
+<em>Journal of Machine Learning Research</em> 25 (72): 1–58. <a href="https://jmlr.org/papers/v25/19-556.html">https://jmlr.org/papers/v25/19-556.html</a>.
+</div>
+<div id="ref-zubizarreta2015stable" class="csl-entry">
+Zubizarreta, José R. 2015. <span>“Stable Weights That Balance Covariates
+for Estimation with Incomplete Outcome Data.”</span> <em>Journal of the
+American Statistical Association</em> 110 (511): 910–22. <a href="https://doi.org/10.1080/01621459.2015.1023805">https://doi.org/10.1080/01621459.2015.1023805</a>.
+</div>
+</div>
 </div>
 
 
